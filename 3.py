@@ -1,45 +1,39 @@
-import tkinter as tk
-from tkinter import Menu
+import pygame, sys
 
-# تنظیمات اصلی پنجره
-root = tk.Tk()
-root.title("منوی سفارشی زیبا")
-root.geometry("500x350")
-root.configure(bg="#ecf0f1") # پس‌زمینه روشن و ملایم
+pygame.init()
+pygame.mixer.init()
 
-# ساخت منوبار اصلی با استایل
-menubar = Menu(root, bg="#34495e", fg="white", font=("Arial", 11, "bold")) # رنگ تیره و متن سفید برای منوبار
+W, H = 400, 300
+screen = pygame.display.set_mode((W, H))
+clock = pygame.time.Clock()
 
-# ساخت منوی "پرونده" (File)
-file_menu = Menu(menubar, tearoff=0, bg="#ffffff", fg="#2c3e50", font=("Arial", 10)) # پس‌زمینه سفید، متن تیره
-file_menu.add_command(label="ایجاد فایل جدید", command=lambda: print("ایجاد فایل جدید"))
-file_menu.add_command(label="باز کردن فایل", command=lambda: print("باز کردن فایل"))
-file_menu.add_separator() # جداکننده
-file_menu.add_command(label="ذخیره", command=lambda: print("ذخیره فایل"))
-file_menu.add_command(label="خروج", command=root.quit) # بستن برنامه
+car = pygame.image.load("car.png").convert_alpha()
+rect = car.get_rect(center=(W//2, H//2))
+engine = pygame.mixer.Sound("car_engine.wav")
+ch = pygame.mixer.Channel(0)
+speed = 5
 
-# ساخت منوی "ویرایش" (Edit)
-edit_menu = Menu(menubar, tearoff=0, bg="#ffffff", fg="#2c3e50", font=("Arial", 10))
-edit_menu.add_command(label="کپی", command=lambda: print("کپی"))
-edit_menu.add_command(label="چسباندن", command=lambda: print("چسباندن"))
+running = True
+while running:
+    for e in pygame.event.get():
+        if e.type == pygame.QUIT or (e.type == pygame.KEYDOWN and e.key == pygame.K_ESCAPE):
+            running = False
 
-# ساخت منوی "راهنما" (Help)
-help_menu = Menu(menubar, tearoff=0, bg="#ffffff", fg="#2c3e50", font=("Arial", 10))
-help_menu.add_command(label="درباره ما", command=lambda: print("نمایش اطلاعات درباره ما"))
+    keys = pygame.key.get_pressed()
+    moving = False
+    if keys[pygame.K_LEFT]:  rect.x -= speed; moving = True
+    if keys[pygame.K_RIGHT]: rect.x += speed; moving = True
+    if keys[pygame.K_UP]:    rect.y -= speed; moving = True
+    if keys[pygame.K_DOWN]:  rect.y += speed; moving = True
+    rect.clamp_ip(screen.get_rect())
 
-# اضافه کردن منوها به نوار منو
-menubar.add_cascade(label="پرونده", menu=file_menu)
-menubar.add_cascade(label="ویرایش", menu=edit_menu)
-menubar.add_cascade(label="راهنما", menu=help_menu)
+    if moving and not ch.get_busy(): ch.play(engine, loops=-1)
+    if not moving and ch.get_busy(): ch.stop()
 
-# *** اتصال منوبار به پنجره ***
-root.configure(menu=menubar)
+    screen.fill((255, 255, 255))
+    screen.blit(car, rect)
+    pygame.display.flip()
+    clock.tick(60)
 
-# اضافه کردن یک لیبل به پنجره
-label = tk.Label(root, text="به برنامه خوش آمدید!", bg="#ecf0f1", font=("Helvetica", 16, "bold"))
-label.pack(pady=100) # اضافه کردن کمی فاصله عمودی
-
-# اجرای حلقه اصلی برنامه
-root.mainloop()
-
-
+pygame.quit()
+sys.exit()
